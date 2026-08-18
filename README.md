@@ -2,7 +2,7 @@
 
 ![ESP32 USB Relay PCB](hardware/ESP32-USB-Relay.png)
 
-A smart USB power switch based on the ESP32-C3-12-N4. Controls a USB port on/off via a physical button or web interface, monitors current draw, and integrates natively with Home Assistant via MQTT auto-discovery.
+A smart USB power switch based on the ESP32-C3-12-N4. Controls a USB port on/off via a physical button or web interface, monitors current draw, and integrates natively with Home Assistant via MQTT auto-discovery. I have a 4 channel unit in the works. Claude was used to build the firmware.
 
 ---
 
