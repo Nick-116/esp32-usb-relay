@@ -69,7 +69,7 @@ Every push to `main` builds the firmware with GitHub Actions and republishes the
 
 Files in [`case/`](case/): `Base`, `Lid`, `Button` and `LightPipe` STLs, a STEP of all four, and the SolidCraft source (`.sc`).
 
-- **Snap-fit lid**: two long flexible lips (44 mm × 5 mm) with hooked ridges that snap 0.7 mm into grooves in the base walls. The top of each hook is flat, so the lid stays put until you pry it open from the notch on the side.
+- **Snap-fit lid**: two long, heavy-duty lips (44 × 5 mm, 1.8 mm thick) with hooked ridges that snap 0.6 mm into grooves in the base walls. The top of each hook is flat, so the lid stays put until you pry it open from the notch on the side.
 - **Captive button**: the big orange button drops into the lid from the inside. Its flange keeps it from falling out. Its stem stops about 1 mm above the STATUS switch, so the switch isn't held down and you get a clean click. The hole has 0.4 mm of clearance on each side so the cap doesn't bind. Once the lid snaps shut it can't come loose.
 - **Screw tabs**: wide tabs on both long sides with countersunk 5 mm holes (#8 / M4 wood screws), for mounting under a desk or shelf.
 - Cutouts for USB-C (power in) and USB-A (switched out), an LED window, and pin-holes for BOOT/RESET.
