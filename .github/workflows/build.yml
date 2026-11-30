@@ -32,7 +32,7 @@ jobs:
 
       - name: Build
         id: esphome
-        uses: esphome/build-action@v8
+        uses: esphome/build-action@v8.1.0
         with:
           yaml-file: esphome/esp32-usb-relay.yaml
           version: 2026.11.1
