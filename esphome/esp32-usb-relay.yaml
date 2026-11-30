@@ -11,7 +11,7 @@
 substitutions:
   name: esp32-usb-relay
   friendly_name: ESP32 USB Relay (NW3D)
-  project_version: "2.0.1"
+  project_version: "2.0.2"
   # 10 mΩ shunt × INA180A1 gain 20 → 0.2 V per amp → 5000 mA per volt
   ma_per_volt: "5000.0"
 
@@ -28,6 +28,9 @@ esphome:
   on_boot:
     priority: -100
     then:
+      - globals.set:
+          id: led_ready
+          value: "true"
       - script.execute: update_led
 
 esp32:
@@ -265,11 +268,20 @@ light:
           transition_length: 0s
           update_interval: 1s
 
+# Switch/Wi-Fi callbacks fire during setup, before the LED driver exists.
+# Writing to the light then crashes, so ignore updates until boot is done.
+globals:
+  - id: led_ready
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
 script:
   - id: update_led
     mode: restart
     then:
       - lambda: |-
+          if (!id(led_ready)) return;
           auto call = id(status_led).make_call();
           if (!id(led_enabled).state) {
             call.set_state(false);
