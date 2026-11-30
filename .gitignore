@@ -1,1 +1,4 @@
 .pio/
+esphome/.esphome/
+esphome/secrets.yaml
+.DS_Store

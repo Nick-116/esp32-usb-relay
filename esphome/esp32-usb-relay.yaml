@@ -1,0 +1,284 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  ESP32 USB Relay (NW3D) — ESPHome firmware
+#  Hardware: ESP32-C3-12-N4, SY6288F1 USB power switch, INA180A1 current sense,
+#            WS2812B status LED, STATUS push button.
+#
+#  Flash it from https://nick-116.github.io/esp32-usb-relay/ — once it is on
+#  your Wi-Fi, Home Assistant pops up "ESP32 USB Relay (NW3D)" under
+#  Settings → Devices & Services → Discovered. Click Configure and you're done.
+# ─────────────────────────────────────────────────────────────────────────────
+
+substitutions:
+  name: esp32-usb-relay
+  friendly_name: ESP32 USB Relay (NW3D)
+  project_version: "2.0.0"
+  # 10 mΩ shunt × INA180A1 gain 20 → 0.2 V per amp → 5000 mA per volt
+  ma_per_volt: "5000.0"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  comment: ESP32-C3 smart USB power switch by NW3D
+  # Adds the last 3 bytes of the MAC so several relays can live on one network
+  name_add_mac_suffix: true
+  project:
+    name: nw3d.esp32-usb-relay
+    version: ${project_version}
+  min_version: 2025.5.0
+  on_boot:
+    priority: -100
+    then:
+      - script.execute: update_led
+
+esp32:
+  board: esp32-c3-devkitm-1
+  variant: esp32c3
+  framework:
+    type: esp-idf
+
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+
+# Native Home Assistant API — no encryption key so HA can auto-adopt it
+api:
+  on_client_connected:
+    - script.execute: update_led
+  on_client_disconnected:
+    - script.execute: update_led
+
+ota:
+  - platform: esphome
+    id: ota_esphome
+  - platform: http_request
+    id: ota_http
+
+http_request:
+  verify_ssl: true
+
+# Firmware update entity: HA shows a notification when a new GitHub release is out
+update:
+  - platform: http_request
+    id: firmware_update
+    name: Firmware
+    source: https://nick-116.github.io/esp32-usb-relay/firmware/esp32-usb-relay.manifest.json
+
+wifi:
+  id: wifi_id
+  # No credentials baked in: set Wi-Fi from the web installer (Improv serial),
+  # the HA companion app (Improv BLE), or the fallback hotspot.
+  ap:
+    ssid: "ESP32 USB Relay"
+  on_connect:
+    - script.execute: update_led
+  on_disconnect:
+    - script.execute: update_led
+
+captive_portal:
+
+improv_serial:
+
+esp32_improv:
+  authorizer: none
+
+# Lets someone who adopts it in the ESPHome dashboard pull this exact config
+dashboard_import:
+  package_import_url: github://Nick-116/esp32-usb-relay/esphome/esp32-usb-relay.yaml@main
+  import_full_config: true
+
+# ── USB port ─────────────────────────────────────────────────────────────────
+switch:
+  - platform: gpio
+    id: usb_power
+    name: USB Power
+    icon: mdi:usb-port
+    pin: GPIO3
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - script.execute: update_led
+    on_turn_off:
+      - script.execute: update_led
+
+  - platform: template
+    id: led_enabled
+    name: Status LED
+    icon: mdi:led-on
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on:
+      - script.execute: update_led
+    on_turn_off:
+      - script.execute: update_led
+
+binary_sensor:
+  # Front STATUS button: short press toggles the port, hold 10 s to factory reset
+  - platform: gpio
+    id: status_button
+    name: Button
+    icon: mdi:gesture-tap-button
+    pin:
+      number: GPIO2
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    filters:
+      - delayed_on: 20ms
+      - delayed_off: 20ms
+    on_multi_click:
+      - timing:
+          - ON for at most 1s
+          - OFF for at least 50ms
+        then:
+          - switch.toggle: usb_power
+      - timing:
+          - ON for at least 10s
+        then:
+          - button.press: factory_reset_btn
+
+  # SY6288F OCB goes LOW on over-current / thermal shutdown
+  - platform: gpio
+    id: overcurrent
+    name: Over-Current Fault
+    device_class: problem
+    pin:
+      number: GPIO10
+      mode: INPUT
+      inverted: true
+    filters:
+      - delayed_on: 10ms
+    on_press:
+      - logger.log:
+          level: WARN
+          format: "USB over-current fault!"
+    on_state:
+      - script.execute: update_led
+
+  - platform: status
+    name: Status
+
+# ── Current / power ──────────────────────────────────────────────────────────
+sensor:
+  - platform: adc
+    id: usb_current
+    name: USB Current
+    pin: GPIO0
+    attenuation: 12db
+    update_interval: 200ms
+    unit_of_measurement: mA
+    device_class: current
+    state_class: measurement
+    accuracy_decimals: 0
+    icon: mdi:current-dc
+    filters:
+      - multiply: ${ma_per_volt}
+      - lambda: "return x < 15.0f ? 0.0f : x;"   # hide ADC noise floor
+      - sliding_window_moving_average:
+          window_size: 10
+          send_every: 10
+      - or:
+          - throttle: 30s
+          - delta: 20.0
+
+  - platform: template
+    name: USB Power Draw
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 2
+    update_interval: 2s
+    lambda: |-
+      if (!id(usb_power).state || isnan(id(usb_current).state)) return 0.0f;
+      return id(usb_current).state / 1000.0f * 5.0f;
+    filters:
+      - or:
+          - throttle: 30s
+          - delta: 0.1
+
+  - platform: total_daily_energy
+    name: USB Energy Today
+    power_id: usb_power_watts
+    unit_of_measurement: kWh
+    accuracy_decimals: 4
+    filters:
+      - multiply: 0.001
+
+  - platform: template
+    id: usb_power_watts
+    internal: true
+    update_interval: 5s
+    lambda: |-
+      if (!id(usb_power).state || isnan(id(usb_current).state)) return 0.0f;
+      return id(usb_current).state / 1000.0f * 5.0f;
+
+  - platform: wifi_signal
+    name: Wi-Fi Signal
+    update_interval: 60s
+    entity_category: diagnostic
+
+  - platform: uptime
+    name: Uptime
+    entity_category: diagnostic
+
+time:
+  - platform: homeassistant
+    id: ha_time
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
+      entity_category: diagnostic
+  - platform: version
+    name: ESPHome Version
+    hide_timestamp: true
+
+button:
+  - platform: restart
+    name: Restart
+  - platform: factory_reset
+    id: factory_reset_btn
+    name: Factory Reset
+    entity_category: config
+
+# ── Status LED ───────────────────────────────────────────────────────────────
+#   Green          USB on
+#   Off            USB off, connected
+#   Red blink      USB over-current fault
+#   Blue blink     not connected to Wi-Fi / Home Assistant
+light:
+  - platform: esp32_rmt_led_strip
+    id: status_led
+    internal: true
+    pin: GPIO5
+    num_leds: 1
+    chipset: WS2812
+    rgb_order: GRB
+    default_transition_length: 0s
+    effects:
+      - pulse:
+          name: blink
+          transition_length: 0s
+          update_interval: 500ms
+
+script:
+  - id: update_led
+    mode: restart
+    then:
+      - lambda: |-
+          auto call = id(status_led).make_call();
+          if (!id(led_enabled).state) {
+            call.set_state(false);
+          } else if (id(overcurrent).state) {
+            call.set_state(true); call.set_rgb(1, 0, 0); call.set_brightness(0.6);
+            call.set_effect("blink");
+          } else if (!id(wifi_id).is_connected()) {
+            call.set_state(true); call.set_rgb(0, 0, 1); call.set_brightness(0.4);
+            call.set_effect("blink");
+          } else if (id(usb_power).state) {
+            call.set_state(true); call.set_rgb(0, 1, 0); call.set_brightness(0.35);
+            call.set_effect("None");
+          } else {
+            call.set_state(false);
+          }
+          call.perform();

@@ -1,0 +1,72 @@
+name: Build & publish firmware
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "esphome/**"
+      - "static/**"
+      - ".github/workflows/build.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ESPHome firmware
+    runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.esphome.outputs.name }}
+      version: ${{ steps.esphome.outputs.project-version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build
+        id: esphome
+        uses: esphome/build-action@v8
+        with:
+          yaml-file: esphome/esp32-usb-relay.yaml
+          version: 2026.11.1
+          complete-manifest: true
+          release-summary: ${{ github.event.release.name }}
+          release-url: ${{ github.event.release.html_url }}
+
+      - name: Assemble site
+        run: |
+          mkdir -p site/firmware
+          cp -r static/* site/
+          cp "${{ steps.esphome.outputs.name }}"/* site/firmware/
+          mv site/firmware/manifest.json site/firmware/esp32-usb-relay.manifest.json
+          ls -la site site/firmware
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - name: Attach binaries to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd site/firmware
+          gh release upload "${{ github.event.release.tag_name }}" *.bin esp32-usb-relay.manifest.json --clobber
+
+  deploy:
+    name: Deploy web installer
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

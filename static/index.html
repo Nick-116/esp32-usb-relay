@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP32 USB Relay (NW3D) — Installer</title>
+  <meta name="description" content="Flash the ESP32 USB Relay with ESPHome straight from your browser. It shows up in Home Assistant automatically.">
+  <script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      --bg: #f6f7f9; --card: #ffffff; --text: #1c1f24; --muted: #5d6470;
+      --accent: #ff7a1a; --accent-ink: #ffffff; --border: #e3e6eb; --code: #eef0f3;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14161a; --card: #1d2026; --text: #eceef1; --muted: #9aa1ad;
+        --border: #2c3038; --code: #262a31;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+    header { display: flex; gap: 20px; align-items: center; margin-bottom: 28px; flex-wrap: wrap; }
+    header img { width: 220px; max-width: 100%; border-radius: 12px; border: 1px solid var(--border); }
+    h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; }
+    .tag { color: var(--muted); margin: 0; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 24px; margin-bottom: 20px;
+    }
+    .card h2 { font-size: 19px; margin: 0 0 12px; }
+    ol { padding-left: 22px; margin: 0; }
+    li { margin-bottom: 8px; }
+    code { background: var(--code); border-radius: 5px; padding: 1px 6px; font-size: 14px; }
+    esp-web-install-button button[slot="activate"] {
+      background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px;
+      font-size: 17px; font-weight: 600; padding: 14px 26px; cursor: pointer;
+    }
+    esp-web-install-button button[slot="activate"]:hover { filter: brightness(1.07); }
+    .note { color: var(--muted); font-size: 14px; margin-top: 14px; }
+    table { border-collapse: collapse; width: 100%; font-size: 15px; }
+    td { border-top: 1px solid var(--border); padding: 7px 4px; vertical-align: top; }
+    td:first-child { white-space: nowrap; padding-right: 14px; }
+    a { color: var(--accent); }
+    footer { color: var(--muted); font-size: 14px; text-align: center; margin-top: 32px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="https://raw.githubusercontent.com/Nick-116/esp32-usb-relay/main/hardware/ESP32-USB-Relay.png" alt="ESP32 USB Relay circuit board">
+    <div>
+      <h1>ESP32 USB Relay (NW3D)</h1>
+      <p class="tag">ESPHome firmware that sets itself up in Home Assistant.</p>
+    </div>
+  </header>
+
+  <section class="card">
+    <h2>1. Install the firmware</h2>
+    <p>Plug the relay into this computer with a USB-C cable, then click Install. Use Chrome or Edge on a desktop.</p>
+    <esp-web-install-button manifest="firmware/esp32-usb-relay.manifest.json">
+      <button slot="activate">Install</button>
+      <span slot="unsupported">Your browser can't flash devices. Open this page in Chrome or Edge on a computer.</span>
+      <span slot="not-allowed">Open this page over HTTPS to flash the device.</span>
+    </esp-web-install-button>
+    <p class="note">If the port doesn't show up, hold <b>BOOT</b>, tap <b>RESET</b>, then let go of <b>BOOT</b> and try again.</p>
+  </section>
+
+  <section class="card">
+    <h2>2. Connect it to Wi-Fi</h2>
+    <p>Once flashing finishes, the installer asks for your Wi-Fi. If you skip that step, any of these also work:</p>
+    <ol>
+      <li>The <b>Home Assistant app</b> on your phone finds it over Bluetooth and offers to set it up.</li>
+      <li>Join the <code>ESP32 USB Relay</code> hotspot and enter your Wi-Fi in the page that opens.</li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2>3. Add it to Home Assistant</h2>
+    <p>Go to <b>Settings → Devices &amp; Services</b>. It appears under <b>Discovered</b> as <b>ESP32 USB Relay (NW3D)</b>. Click <b>Configure</b>, then <b>Submit</b>.</p>
+    <table>
+      <tr><td>USB Power</td><td>Turns the USB-A port on and off</td></tr>
+      <tr><td>USB Current / Power Draw</td><td>Live current in mA and power in watts</td></tr>
+      <tr><td>USB Energy Today</td><td>Daily energy, ready for the Energy dashboard</td></tr>
+      <tr><td>Over-Current Fault</td><td>Turns on if the port trips past 3 A</td></tr>
+      <tr><td>Button</td><td>The front button: press to toggle, hold 10 s to factory reset</td></tr>
+      <tr><td>Status LED</td><td>Turns the status light on or off</td></tr>
+      <tr><td>Firmware</td><td>Offers new releases as one-click updates</td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Status light</h2>
+    <table>
+      <tr><td>Solid green</td><td>USB port is on</td></tr>
+      <tr><td>Off</td><td>USB port is off and the relay is connected</td></tr>
+      <tr><td>Blinking blue</td><td>Not on Wi-Fi yet</td></tr>
+      <tr><td>Blinking red</td><td>Over-current fault on the USB port</td></tr>
+    </table>
+  </section>
+
+  <footer>
+    <a href="https://github.com/Nick-116/esp32-usb-relay">Source, case STLs and hardware on GitHub</a> · NW3D
+  </footer>
+</main>
+</body>
+</html>
