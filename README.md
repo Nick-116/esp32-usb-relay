@@ -44,8 +44,8 @@ Go to **Settings → Devices & Services**. **ESP32 USB Relay (NW3D)** appears un
 |---|---|
 | Solid green | USB port on |
 | Off | USB port off and connected |
-| Blinking blue | Not connected to Wi-Fi |
-| Blinking red | USB over-current fault |
+| Fast red blink | USB over-current fault |
+| Slow red blink | Wi-Fi not connected / failed to connect |
 
 ### Customising / building it yourself
 
@@ -65,19 +65,21 @@ Every push to `main` builds the firmware with GitHub Actions and republishes the
 | | |
 |---|---|
 | ![Assembled](case/renders/case-assembled.png) | ![Inside](case/renders/case-interior.png) |
-| ![Lid underside](case/renders/lid-underside.png) | ![Side](case/renders/case-side.png) |
+| ![Lid underside](case/renders/lid-underside.png) | ![PCB clips and light pipe](case/renders/pcb-clips-lightpipe.png) |
 
-Files in [`case/`](case/): `Base`, `Lid` and `Button` STLs, a STEP of all three, and the SolidCraft source (`.sc`).
+Files in [`case/`](case/): `Base`, `Lid`, `Button` and `LightPipe` STLs, a STEP of all four, and the SolidCraft source (`.sc`).
 
 - **Snap-fit lid**: two flexible lips with snap ridges click into grooves in the base walls. Pry it open from the notch on the side.
 - **Captive button**: the big orange button drops into the lid from the inside. Its flange keeps it from falling out, and its stem rests on the STATUS switch. Once the lid snaps shut it can't come loose.
 - **Screw tabs**: wide tabs on both long sides with countersunk 5 mm holes (#8 / M4 wood screws), for mounting under a desk or shelf.
 - Cutouts for USB-C (power in) and USB-A (switched out), an LED window, and pin-holes for BOOT/RESET.
-- Three posts on the lid hold the PCB down onto ledges in the base.
+- **PCB snap clips**: four flexible fingers in the base walls click over the edge of the board, so it stays in place with the lid off. They sit at spots along the board edge that are clear of components. To release the board, push the fingers outward with a small screwdriver.
+- **Light pipe**: print `LightPipe` in clear PLA/PETG. It drops into the lid from the inside like the button, sits just above the status LED, and carries the light up to the top of the black case.
+- Three posts on the lid also press the PCB onto ledges in the base.
 
-**Printing:** PLA or PETG, 0.2 mm layers, no supports. Print the base open side up and the lid flat face down (flip it in your slicer). Print the button cap face down.
+**Printing:** PLA or PETG, 0.2 mm layers, no supports. Print the base open side up and the lid flat face down (flip it in your slicer). Print the button and light pipe cap face down. Use clear filament for the light pipe and 100% infill for the best glow.
 
-**Assembly:** tilt the board USB-C end first into the base, then lower the USB-A end. Drop the button into the lid's square hole from the inside, then snap the lid on.
+**Assembly:** tilt the board USB-C end first into the base, then lower the USB-A end. Press the board down until all four clips click. Drop the button and light pipe into their holes from the inside of the lid, then snap the lid on.
 
 ---
 
