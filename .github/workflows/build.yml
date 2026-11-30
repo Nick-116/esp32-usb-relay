@@ -49,6 +49,7 @@ jobs:
           ls -la site site/firmware
 
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'release'
         with:
           path: site
 
@@ -63,6 +64,8 @@ jobs:
   deploy:
     name: Deploy web installer
     needs: build
+    # Pages only deploys from main; release runs just attach the binaries
+    if: github.event_name != 'release'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
