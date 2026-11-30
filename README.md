@@ -75,7 +75,6 @@ Files in [`case/`](case/): `Base`, `Lid`, `Button` and `LightPipe` STLs, a STEP 
 - Cutouts for USB-C (power in) and USB-A (switched out), an LED window, and pin-holes for BOOT/RESET.
 - **PCB snap clips**: four flexible fingers in the base walls click over the edge of the board, so it stays in place with the lid off. They sit at spots along the board edge that are clear of components. To release the board, push the fingers outward with a small screwdriver.
 - **Light pipe**: print `LightPipe` in clear PLA/PETG. It drops into the lid from the inside like the button, sits just above the status LED, and carries the light up to the top of the black case.
-- Three posts on the lid also press the PCB onto ledges in the base.
 
 **Printing:** PLA or PETG, 0.2 mm layers, no supports. Print the base open side up and the lid flat face down (flip it in your slicer). Print the button and light pipe cap face down. Use clear filament for the light pipe and 100% infill for the best glow.
 
